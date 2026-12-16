@@ -93,6 +93,17 @@ class TestDispatch:
             "business_service": "svc1",
         }
 
+    def test_update_with_only_location_is_valid(self):
+        params = ManageIncidentParams(action="update", incident_id="abc", location="loc1")
+        assert _project(params, _INCIDENT_UPDATE_FIELDS) == {"location": "loc1"}
+
+    def test_create_payload_includes_location(self):
+        params = ManageIncidentParams(action="create", short_description="x", location="loc1")
+        assert _project(params, _INCIDENT_CREATE_FIELDS) == {
+            "short_description": "x",
+            "location": "loc1",
+        }
+
     def test_comment_dispatches_to_service(self):
         with patch("servicenow_mcp.services.incident.add_comment") as mock_comment:
             mock_comment.return_value = IncidentResponse(success=True, message="ok")

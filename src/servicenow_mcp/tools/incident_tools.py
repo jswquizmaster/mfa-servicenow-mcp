@@ -196,6 +196,7 @@ _INCIDENT_CREATE_FIELDS = (
     "assigned_to",
     "assignment_group",
     "business_service",
+    "location",
 )
 # Link + hold fields. They are not in the service layer's signature, so a call
 # that carries any of them takes the verified path in this module.
@@ -220,6 +221,7 @@ _INCIDENT_UPDATE_FIELDS = (
     "assigned_to",
     "assignment_group",
     "business_service",
+    "location",
     "work_notes",
     "close_notes",
     "close_code",
@@ -266,6 +268,7 @@ class ManageIncidentParams(BaseModel):
     business_service: Optional[str] = Field(
         default=None, description="Service (cmdb_ci_service sys_id)"
     )
+    location: Optional[str] = Field(default=None, description="Location (cmn_location sys_id)")
     state: Optional[str] = Field(default=None, description="Update only")
     work_notes: Optional[str] = Field(default=None, description="Update only")
     close_notes: Optional[str] = Field(default=None, description="Update only")
