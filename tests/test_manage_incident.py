@@ -6,7 +6,13 @@ import pytest
 from pydantic import ValidationError
 
 from servicenow_mcp.services.incident import IncidentResponse
-from servicenow_mcp.tools.incident_tools import ManageIncidentParams, manage_incident
+from servicenow_mcp.tools.incident_tools import (
+    _INCIDENT_CREATE_FIELDS,
+    _INCIDENT_UPDATE_FIELDS,
+    ManageIncidentParams,
+    _project,
+    manage_incident,
+)
 from servicenow_mcp.utils.config import AuthConfig, AuthType, BasicAuthConfig, ServerConfig
 
 
@@ -73,6 +79,19 @@ class TestDispatch:
                 assert out == {"success": True, "verified": True}
                 assert mock_write.call_args.args[2] is params
             assert mock_write.call_count == 2
+
+    def test_update_with_only_business_service_is_valid(self):
+        params = ManageIncidentParams(action="update", incident_id="abc", business_service="svc1")
+        assert _project(params, _INCIDENT_UPDATE_FIELDS) == {"business_service": "svc1"}
+
+    def test_create_payload_includes_business_service(self):
+        params = ManageIncidentParams(
+            action="create", short_description="x", business_service="svc1"
+        )
+        assert _project(params, _INCIDENT_CREATE_FIELDS) == {
+            "short_description": "x",
+            "business_service": "svc1",
+        }
 
     def test_comment_dispatches_to_service(self):
         with patch("servicenow_mcp.services.incident.add_comment") as mock_comment:
