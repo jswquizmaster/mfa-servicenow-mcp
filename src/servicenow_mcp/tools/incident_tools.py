@@ -197,6 +197,8 @@ _INCIDENT_CREATE_FIELDS = (
     "assignment_group",
     "business_service",
     "location",
+    "contact_type",
+    "state",
 )
 # Link + hold fields. They are not in the service layer's signature, so a call
 # that carries any of them takes the verified path in this module.
@@ -222,6 +224,7 @@ _INCIDENT_UPDATE_FIELDS = (
     "assignment_group",
     "business_service",
     "location",
+    "contact_type",
     "work_notes",
     "close_notes",
     "close_code",
@@ -269,7 +272,10 @@ class ManageIncidentParams(BaseModel):
         default=None, description="Service (cmdb_ci_service sys_id)"
     )
     location: Optional[str] = Field(default=None, description="Location (cmn_location sys_id)")
-    state: Optional[str] = Field(default=None, description="Update only")
+    contact_type: Optional[str] = Field(
+        default=None, description="Channel, value or label (e.g. phone, email)"
+    )
+    state: Optional[str] = Field(default=None)
     work_notes: Optional[str] = Field(default=None, description="Update only")
     close_notes: Optional[str] = Field(default=None, description="Update only")
     close_code: Optional[str] = Field(default=None, description="Update only")
@@ -372,7 +378,7 @@ def _build_payload(
         auth_manager,
         table="incident",
         data=data,
-        elements=incident_service.INCIDENT_CHOICE_FIELDS + ("hold_reason",),
+        elements=incident_service.INCIDENT_CHOICE_FIELDS + ("hold_reason", "contact_type"),
     )
     if refusal is not None:
         return data, refusal
